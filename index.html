@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Coin Portal — Clicker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ BACKGROUND PARTICLE LAYER ============ -->
+<canvas id="bg-particles"></canvas>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="auth-screen" class="screen">
+  <div class="auth-card">
+    <div class="portal-logo">
+      <div class="portal-ring"></div>
+      <div class="portal-core">◎</div>
+    </div>
+    <h1 class="game-title">COIN <span>PORTAL</span></h1>
+    <p class="game-subtitle">step through, click the boy, break the economy</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Log In</button>
+      <button class="auth-tab" data-tab="register">Register</button>
+    </div>
+
+    <form id="login-form" class="auth-form active">
+      <label>Username
+        <input type="text" id="login-username" autocomplete="username" required>
+      </label>
+      <label>Password
+        <input type="password" id="login-password" autocomplete="current-password" required>
+      </label>
+      <p class="auth-error" id="login-error"></p>
+      <button type="submit" class="btn btn-primary btn-block">Enter the Portal</button>
+    </form>
+
+    <form id="register-form" class="auth-form">
+      <label>Username
+        <input type="text" id="register-username" autocomplete="username" required minlength="3" maxlength="16">
+      </label>
+      <label>Password
+        <input type="password" id="register-password" autocomplete="new-password" required minlength="4">
+      </label>
+      <label>Confirm Password
+        <input type="password" id="register-password2" autocomplete="new-password" required minlength="4">
+      </label>
+      <p class="auth-error" id="register-error"></p>
+      <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ GAME SCREEN ============ -->
+<div id="game-screen" class="screen hidden">
+
+  <!-- ---------- TOP BAR ---------- -->
+  <header class="topbar">
+    <div class="stat-pill coin-pill">
+      <span class="stat-icon">🪙</span>
+      <span id="stat-coins">0</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-icon">⚡</span>
+      <span id="stat-cpc">1</span>/click
+    </div>
+    <div class="stat-pill">
+      <span class="stat-icon">💠</span>
+      <span id="stat-prestige">0</span>
+    </div>
+    <div class="stat-pill">
+      <span class="stat-icon">🎫</span>
+      <span id="stat-tokens">0</span>
+    </div>
+    <div class="topbar-right">
+      <span class="welcome-text">Hi, <b id="player-name">Player</b></span>
+      <button id="btn-logout" class="btn btn-ghost btn-small">Logout</button>
+    </div>
+  </header>
+
+  <!-- ---------- LEVEL BAR ---------- -->
+  <div class="level-bar-wrap">
+    <div class="level-badge">Lv <span id="stat-level">1</span></div>
+    <div class="xp-bar-track">
+      <div class="xp-bar-fill" id="xp-bar-fill"></div>
+      <span class="xp-bar-text" id="xp-bar-text">0 / 100 XP</span>
+    </div>
+  </div>
+
+  <!-- ---------- MAIN CLICK AREA ---------- -->
+  <main class="click-arena">
+    <div class="pets-row" id="pets-row"></div>
+
+    <div class="click-zone" id="click-zone">
+      <div class="click-ring"></div>
+      <button id="boy-btn" class="boy-btn" aria-label="Click the boy for coins">
+        <svg viewBox="0 0 120 160" class="boy-svg">
+          <ellipse cx="60" cy="150" rx="34" ry="8" fill="rgba(0,0,0,0.35)"/>
+          <rect x="42" y="88" width="36" height="46" rx="10" fill="#3ee6c4"/>
+          <circle cx="60" cy="55" r="28" fill="#ffd9b0"/>
+          <path d="M32 48 Q60 10 88 48 Q88 30 60 26 Q32 30 32 48Z" fill="#3a2a20"/>
+          <circle cx="50" cy="56" r="3.4" fill="#25324a"/>
+          <circle cx="70" cy="56" r="3.4" fill="#25324a"/>
+          <path d="M50 68 Q60 74 70 68" stroke="#a85f43" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <rect x="20" y="92" width="16" height="38" rx="8" fill="#ffd9b0"/>
+          <rect x="84" y="92" width="16" height="38" rx="8" fill="#ffd9b0"/>
+          <rect x="46" y="134" width="12" height="26" rx="6" fill="#25324a"/>
+          <rect x="62" y="134" width="12" height="26" rx="6" fill="#25324a"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="floaters" id="floaters"></div>
+    <div class="auto-click-indicator hidden" id="auto-indicator">🤖 Auto-clicking</div>
+  </main>
+
+  <!-- ---------- BOTTOM NAV ---------- -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-panel="shop">🛒<span>Shop</span></button>
+    <button class="nav-btn" data-panel="pets">🐾<span>Pets</span></button>
+    <button class="nav-btn" data-panel="prestige">💠<span>Prestige</span></button>
+    <button class="nav-btn" data-panel="quests">📜<span>Quests</span></button>
+    <button class="nav-btn" data-panel="achievements">🏆<span>Awards</span></button>
+    <button class="nav-btn" data-panel="spin">🎡<span>Spin</span></button>
+    <button class="nav-btn" data-panel="leaderboard">📊<span>Ranks</span></button>
+    <button class="nav-btn" data-panel="chat">💬<span>Chat</span></button>
+    <button class="nav-btn" data-panel="stats">📈<span>Stats</span></button>
+    <button class="nav-btn" data-panel="settings">⚙️<span>Settings</span></button>
+  </nav>
+
+  <!-- ---------- SIDE PANEL (drawer) ---------- -->
+  <div class="panel-overlay hidden" id="panel-overlay"></div>
+  <aside class="panel" id="panel">
+    <div class="panel-header">
+      <h2 id="panel-title">Shop</h2>
+      <button id="panel-close" class="btn btn-ghost btn-small">✕</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+
+</div>
+
+<!-- ============ TOAST / NOTIFICATIONS ============ -->
+<div id="toast-stack" class="toast-stack"></div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
